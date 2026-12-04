@@ -2,20 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover, shrink-to-fit=no" />
   <meta name="theme-color" content="#05010d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="Neon Vanguard — a neon space dodger. Pilot the rift, blast asteroids, and chase a new high score." />
+  <meta name="description" content="Neon Vanguard — a neon space dodger. Pilot the rift, blast asteroids, and chase a local high score." />
   <title>Neon Vanguard</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2305010d'/%3E%3Cpath d='M32 10 L50 50 L32 40 L14 50 Z' fill='none' stroke='%2300f0ff' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='30' r='3' fill='%23ff2bd6'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
+  <!-- Relative paths so GitHub Pages /neon-vanguard/ subpath resolves correctly -->
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <div id="game-wrap">
+  <div id="game-wrap" tabindex="0">
     <canvas id="game" aria-label="Neon Vanguard game canvas"></canvas>
     <div id="vignette" aria-hidden="true"></div>
     <div id="scanlines" aria-hidden="true"></div>
@@ -36,33 +38,106 @@
       </div>
     </header>
 
-    <button id="mute" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute (M)">
-      <span class="mute-icon" aria-hidden="true">♪</span>
-    </button>
+    <div id="corner-controls">
+      <button id="btn-pause" class="icon-btn" type="button" hidden aria-label="Pause" title="Pause (P / Esc)">II</button>
+      <button id="mute" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute (M)">
+        <span class="mute-icon" aria-hidden="true">♪</span>
+      </button>
+    </div>
 
     <div id="wave-banner" hidden>WAVE 2</div>
 
     <section id="screen-start" class="panel" aria-labelledby="title">
-      <p class="eyebrow">// SYSTEM ONLINE</p>
-      <h1 id="title">NEON<br />VANGUARD</h1>
-      <p class="tagline">Dodge the rift. Burn the rocks. Outrun the dark.</p>
-      <p class="best">BEST <span id="best-start">0</span></p>
-      <button id="btn-play" class="cta" type="button">ENGAGE</button>
-      <ul class="controls">
-        <li><kbd>WASD</kbd> or <kbd>Arrows</kbd> to move</li>
-        <li><kbd>Space</kbd> or click / tap <strong>FIRE</strong> to shoot</li>
-        <li>On a phone: left stick + <strong>FIRE</strong></li>
-        <li><kbd>M</kbd> mutes the soundtrack</li>
-      </ul>
+      <div class="panel-inner">
+        <p class="eyebrow">// SYSTEM ONLINE</p>
+        <h1 id="title">NEON<br />VANGUARD</h1>
+        <p class="tagline">Dodge the rift. Burn the rocks. Outrun the dark.</p>
+        <p class="best">BEST <span id="best-start">0</span></p>
+        <div class="menu-actions">
+          <button id="btn-play" class="cta" type="button">PLAY</button>
+          <button id="btn-scores" class="btn-ghost" type="button">HIGH SCORES</button>
+          <button id="btn-help" class="btn-ghost" type="button">HOW TO PLAY</button>
+          <button id="btn-sound-menu" class="btn-ghost btn-sound" type="button" aria-pressed="false">SOUND: ON</button>
+        </div>
+        <p class="hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to start</p>
+      </div>
+    </section>
+
+    <section id="screen-scores" class="panel" hidden aria-labelledby="scores-title">
+      <div class="panel-inner wide">
+        <p class="eyebrow">// LOCAL RECORDS</p>
+        <h2 id="scores-title">HIGH SCORES</h2>
+        <p class="subhead">Top 10 on this device</p>
+        <div id="score-table-wrap">
+          <table id="score-table" class="board">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Score</th>
+                <th>Wave</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="score-body"></tbody>
+          </table>
+          <p id="score-empty" class="empty-board" hidden>NO SIGNALS RECORDED — BE THE FIRST.</p>
+        </div>
+        <button id="btn-scores-back" class="cta" type="button">BACK</button>
+      </div>
+    </section>
+
+    <section id="screen-help" class="panel" hidden aria-labelledby="help-title">
+      <div class="panel-inner">
+        <p class="eyebrow">// BRIEFING</p>
+        <h2 id="help-title">HOW TO PLAY</h2>
+        <ul class="controls help-list">
+          <li>Dodge incoming asteroids and shoot them for points. Big rocks split into smaller shards.</li>
+          <li>You have three shields. A hit costs one and grants a short invincible window.</li>
+          <li>Waves step up over time — faster rocks, higher scores. Survival also adds points.</li>
+          <li>A top-10 run can be saved to the local leaderboard with a 3–10 character name.</li>
+          <li><kbd>WASD</kbd> or <kbd>Arrows</kbd> move · <kbd>Space</kbd> or click / <strong>FIRE</strong> shoots</li>
+          <li>On a phone: left stick to steer, <strong>FIRE</strong> to shoot</li>
+          <li><kbd>P</kbd> or <kbd>Esc</kbd> pauses · <kbd>M</kbd> mutes</li>
+        </ul>
+        <button id="btn-help-back" class="cta" type="button">BACK</button>
+      </div>
     </section>
 
     <section id="screen-over" class="panel" hidden aria-labelledby="over-title">
-      <p class="eyebrow">// SIGNAL LOST</p>
-      <h2 id="over-title">GAME OVER</h2>
-      <p id="new-best" hidden>NEW HIGH SCORE</p>
-      <p class="result">SCORE <span id="final-score">0</span></p>
-      <p class="best">BEST <span id="best-over">0</span></p>
-      <button id="btn-retry" class="cta" type="button">REDEPLOY</button>
+      <div class="panel-inner">
+        <p class="eyebrow">// SIGNAL LOST</p>
+        <h2 id="over-title">GAME OVER</h2>
+        <p id="new-best" hidden>NEW HIGH SCORE</p>
+        <p class="result">SCORE <span id="final-score">0</span></p>
+        <p class="best">BEST <span id="best-over">0</span> · WAVE <span id="final-wave">1</span></p>
+        <form id="name-entry" class="name-entry" hidden autocomplete="off">
+          <p class="entry-label">YOU MADE THE TOP 10</p>
+          <label for="name-input">Pilot name (3–10 chars)</label>
+          <div class="name-row">
+            <input id="name-input" name="pilot" type="text" maxlength="10" minlength="3" spellcheck="false" autocapitalize="characters" autocomplete="off" enterkeyhint="done" placeholder="ACE" />
+            <button id="btn-save-score" class="cta compact" type="submit">SAVE</button>
+          </div>
+          <p id="name-status" class="name-status" role="status"></p>
+        </form>
+        <div class="menu-actions">
+          <button id="btn-retry" class="cta" type="button">PLAY AGAIN</button>
+          <button id="btn-menu" class="btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="panel" hidden aria-labelledby="pause-title">
+      <div class="panel-inner">
+        <p class="eyebrow">// HOLDING PATTERN</p>
+        <h2 id="pause-title">PAUSED</h2>
+        <div class="menu-actions">
+          <button id="btn-resume" class="cta" type="button">RESUME</button>
+          <button id="btn-sound-pause" class="btn-ghost btn-sound" type="button" aria-pressed="false">SOUND: ON</button>
+          <button id="btn-pause-menu" class="btn-ghost" type="button">MAIN MENU</button>
+        </div>
+        <p class="hint"><kbd>P</kbd> or <kbd>Esc</kbd> resumes</p>
+      </div>
     </section>
 
     <div id="touch-controls" hidden>
@@ -73,6 +148,6 @@
       <button id="btn-fire" type="button">FIRE</button>
     </div>
   </div>
-  <script src="js/game.js"></script>
+  <script src="./js/game.js"></script>
 </body>
 </html>

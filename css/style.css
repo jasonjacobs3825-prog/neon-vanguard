@@ -25,24 +25,37 @@ html,
 body {
   width: 100%;
   height: 100%;
+  max-width: 100%;
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: "Rajdhani", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
-  touch-action: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
+body.playing,
+body.playing #game-wrap,
+body.playing #game,
+body.playing #touch-controls {
+  touch-action: none;
+}
+
 #game-wrap {
   position: relative;
-  width: 100vw;
-  height: 100dvh;
-  height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
+  touch-action: manipulation;
   background: radial-gradient(ellipse at 50% 20%, #1a0840 0%, #0a031c 42%, #05010d 100%);
+  outline: none;
 }
 
 #game {
@@ -51,6 +64,7 @@ body {
   width: 100%;
   height: 100%;
   display: block;
+  z-index: 0;
 }
 
 #vignette {
@@ -87,6 +101,7 @@ body {
   justify-content: space-between;
   align-items: flex-start;
   padding: calc(16px + var(--safe-top)) 22px 0;
+  padding-right: 78px;
   pointer-events: none;
   text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
 }
@@ -155,25 +170,35 @@ body {
   border-color: rgba(0, 240, 255, 0.28);
 }
 
-#mute {
+#corner-controls {
   position: absolute;
   top: calc(14px + var(--safe-top));
   right: calc(16px + var(--safe-right));
   z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.icon-btn {
   width: 44px;
   height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(0, 240, 255, 0.45);
   background: rgba(5, 1, 13, 0.55);
   color: var(--cyan);
-  font-size: 18px;
+  font-size: 16px;
+  font-family: "Orbitron", sans-serif;
+  letter-spacing: 0.04em;
   cursor: pointer;
   backdrop-filter: blur(8px);
   box-shadow: 0 0 16px rgba(0, 240, 255, 0.15);
+  pointer-events: auto;
+  touch-action: manipulation;
 }
 
-#mute:hover,
-#mute:focus-visible {
+.icon-btn:hover,
+.icon-btn:focus-visible {
   outline: none;
   border-color: var(--cyan);
   box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
@@ -182,6 +207,13 @@ body {
 #mute[aria-pressed="true"] {
   color: var(--muted);
   border-color: rgba(138, 160, 184, 0.4);
+}
+
+#mute[aria-pressed="true"] .mute-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 #mute[aria-pressed="true"] .mute-icon::after {
@@ -201,10 +233,7 @@ body {
   justify-content: center;
 }
 
-/* On play, mute sits under the HUD shields — shift it down on small screens is handled in JS? 
-   Keep mute top-right; HUD shields are also top-right. Move mute left of the edge more carefully.
-   We'll place mute just below HUD on the right during play via body.playing */
-body.playing #mute {
+body.playing #corner-controls {
   top: calc(86px + var(--safe-top));
 }
 
@@ -245,14 +274,31 @@ body.playing #mute {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: calc(24px + var(--safe-top)) 24px calc(32px + var(--safe-bottom));
-  background: radial-gradient(ellipse at 50% 40%, rgba(40, 0, 70, 0.35), rgba(5, 1, 13, 0.55) 70%);
+  background: radial-gradient(ellipse at 50% 40%, rgba(40, 0, 70, 0.35), rgba(5, 1, 13, 0.62) 70%);
   text-align: center;
 }
 
 .panel[hidden] {
   display: none;
+}
+
+.panel-inner {
+  margin: auto;
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.panel-inner.wide {
+  width: min(760px, 100%);
 }
 
 .eyebrow {
@@ -288,7 +334,7 @@ h1 {
 h2 {
   font-family: "Orbitron", sans-serif;
   font-weight: 900;
-  font-size: clamp(32px, 8vw, 72px);
+  font-size: clamp(28px, 7vw, 64px);
   letter-spacing: 0.12em;
   color: #fff;
   text-shadow: 0 0 18px var(--magenta), 0 0 40px var(--magenta);
@@ -299,17 +345,23 @@ h2 {
   50% { filter: drop-shadow(0 0 22px rgba(255, 43, 214, 0.7)); }
 }
 
-.tagline {
-  margin-top: 18px;
-  font-size: clamp(16px, 2.6vw, 22px);
+.tagline,
+.subhead {
+  margin-top: 16px;
+  font-size: clamp(15px, 2.6vw, 22px);
   letter-spacing: 0.08em;
   color: var(--muted);
   font-weight: 600;
 }
 
+.subhead {
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+
 .best,
 .result {
-  margin-top: 18px;
+  margin-top: 16px;
   font-family: "Orbitron", sans-serif;
   letter-spacing: 0.22em;
   color: var(--cyan);
@@ -332,49 +384,116 @@ h2 {
   animation: pulse 1s ease-in-out infinite;
 }
 
-.cta {
-  margin-top: 28px;
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  width: 100%;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cta,
+.btn-ghost {
   font-family: "Orbitron", sans-serif;
   font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.32em;
-  color: #05010d;
-  background: linear-gradient(180deg, #b8ffff 0%, var(--cyan) 55%, #00a8c2 100%);
-  border: none;
+  font-size: 15px;
+  letter-spacing: 0.28em;
   padding: 16px 42px;
   cursor: pointer;
   border-radius: 2px;
+  min-width: min(280px, 100%);
+  min-height: 52px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  touch-action: manipulation;
+}
+
+.cta {
+  color: #05010d;
+  background: linear-gradient(180deg, #b8ffff 0%, var(--cyan) 55%, #00a8c2 100%);
+  border: none;
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.25) inset,
     0 0 24px rgba(0, 240, 255, 0.65),
     0 0 48px rgba(255, 43, 214, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cta.compact {
+  min-width: 0;
+  padding: 12px 20px;
+  letter-spacing: 0.18em;
+  font-size: 13px;
+}
+
+.btn-ghost {
+  color: var(--cyan);
+  background: rgba(0, 240, 255, 0.04);
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.08);
+}
+
+.cta:hover,
+.cta:focus-visible,
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  outline: none;
+  transform: translateY(-1px) scale(1.03);
 }
 
 .cta:hover,
 .cta:focus-visible {
-  outline: none;
-  transform: translateY(-1px) scale(1.03);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.4) inset,
     0 0 32px rgba(0, 240, 255, 0.9),
     0 0 64px rgba(255, 43, 214, 0.45);
 }
 
-.cta:active {
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  background: rgba(0, 240, 255, 0.12);
+  border-color: var(--cyan);
+}
+
+.cta:active,
+.btn-ghost:active {
   transform: translateY(1px) scale(0.99);
+}
+
+.hint {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0.06em;
 }
 
 .controls {
   list-style: none;
-  margin-top: 28px;
+  margin-top: 22px;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.7;
   letter-spacing: 0.04em;
+  text-align: left;
 }
 
-.controls kbd {
+.help-list {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.help-list li {
+  margin: 0 0 10px;
+  padding-left: 0.2em;
+}
+
+.controls kbd,
+.hint kbd {
   display: inline-block;
   font-family: "Orbitron", sans-serif;
   font-size: 11px;
@@ -390,6 +509,130 @@ h2 {
 .controls strong {
   color: var(--magenta);
   font-weight: 700;
+}
+
+#score-table-wrap {
+  width: 100%;
+  margin: 8px 0 22px;
+  overflow-x: auto;
+  touch-action: pan-x pan-y;
+}
+
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.board th,
+.board td {
+  padding: 10px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+.board th {
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.board td {
+  color: var(--text);
+}
+
+.board tbody tr:first-child td {
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(255, 211, 106, 0.4);
+}
+
+.board td:nth-child(1),
+.board th:nth-child(1) {
+  width: 2.2em;
+}
+
+.board td:nth-child(3),
+.board td:nth-child(4) {
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-board {
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  padding: 28px 8px;
+}
+
+.name-entry {
+  margin-top: 20px;
+  width: min(420px, 100%);
+  touch-action: auto;
+}
+
+.entry-label {
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  margin-bottom: 10px;
+  text-shadow: 0 0 12px rgba(255, 211, 106, 0.6);
+}
+
+.name-entry label {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.name-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+#name-input {
+  flex: 1;
+  min-width: 0;
+  font-family: "Orbitron", sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background: rgba(0, 10, 24, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  border-radius: 2px;
+  padding: 10px 12px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.15);
+}
+
+#name-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.4);
+}
+
+.name-status {
+  min-height: 1.2em;
+  margin-top: 8px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.name-status.error {
+  color: #ff8ad8;
 }
 
 #touch-controls {
@@ -410,6 +653,7 @@ h2 {
   bottom: calc(28px + var(--safe-bottom));
   width: 128px;
   height: 128px;
+  touch-action: none;
 }
 
 .stick-base {
@@ -451,6 +695,7 @@ h2 {
   letter-spacing: 0.18em;
   cursor: pointer;
   box-shadow: 0 0 24px rgba(255, 43, 214, 0.7);
+  touch-action: none;
 }
 
 #btn-fire:active,
@@ -462,7 +707,11 @@ h2 {
 @media (max-width: 520px) {
   #hud {
     padding-left: 14px;
-    padding-right: 14px;
+    padding-right: 70px;
+  }
+
+  .hud-block {
+    min-width: 72px;
   }
 
   .stick {
@@ -479,8 +728,72 @@ h2 {
     bottom: calc(26px + var(--safe-bottom));
   }
 
-  .controls {
+  .controls,
+  .help-list {
     font-size: 13px;
+  }
+
+  .board {
+    font-size: 10px;
+  }
+}
+
+@media (max-height: 520px) {
+  h1 {
+    font-size: clamp(28px, 14vh, 56px);
+  }
+
+  h2 {
+    font-size: clamp(22px, 10vh, 40px);
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .eyebrow {
+    margin-bottom: 6px;
+  }
+
+  .menu-actions {
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  .cta,
+  .btn-ghost {
+    padding: 10px 24px;
+    min-height: 44px;
+  }
+
+  .panel {
+    padding-top: calc(12px + var(--safe-top));
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+
+  .stick {
+    width: 88px;
+    height: 88px;
+    left: calc(12px + var(--safe-left));
+    bottom: calc(10px + var(--safe-bottom));
+  }
+
+  .stick-knob {
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+  }
+
+  #btn-fire {
+    width: 72px;
+    height: 72px;
+    right: calc(12px + var(--safe-right));
+    bottom: calc(14px + var(--safe-bottom));
+    font-size: 11px;
+  }
+
+  body.playing #corner-controls {
+    top: calc(14px + var(--safe-top));
   }
 }
 
